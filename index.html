@@ -1,885 +1,383 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FormEase — AI Document & Form Validation Assistant | Team Bond</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>FormEase — Team Bond | AI Scheme & Document Validator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg: #eef2f6;
-      --surface: rgba(255, 255, 255, 0.68);
-      --surface-strong: rgba(255, 255, 255, 0.86);
-      --border: rgba(255, 255, 255, 0.72);
-      --border-subtle: rgba(15, 23, 42, 0.08);
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #facc15;
-      --accent-hover: #eab308;
-      --accent-text: #0f172a;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --info: #3b82f6;
-      --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
-      --blob-1: rgba(253, 224, 71, 0.55);
-      --blob-2: rgba(148, 163, 184, 0.38);
-      --blob-3: rgba(251, 146, 60, 0.25);
+      --bg-canvas: #EEF2F6;
+      --card-bg: rgba(255, 255, 255, 0.72);
+      --card-bg-strong: rgba(255, 255, 255, 0.86);
+      --card-border: rgba(255, 255, 255, 0.85);
+      --card-shadow: 0 12px 36px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --text-primary: #111827;
+      --text-secondary: #64748B;
+      --text-muted: #94A3B8;
+      --pill-bg: rgba(255, 255, 255, 0.75);
+      --pill-border: rgba(226, 232, 240, 0.9);
+      --row-border: rgba(226, 232, 240, 0.75);
+      --accent-yellow: #FDE047;
+      --accent-yellow-hover: #FACC15;
+      --accent-orange: #F97316;
+      --accent-green: #16A34A;
+      --accent-blue: #0EA5E9;
     }
 
     body.dark {
-      --bg: #0b1120;
-      --surface: rgba(15, 23, 42, 0.68);
-      --surface-strong: rgba(30, 41, 59, 0.85);
-      --border: rgba(255, 255, 255, 0.12);
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      --blob-1: rgba(250, 204, 21, 0.18);
-      --blob-2: rgba(56, 189, 248, 0.16);
-      --blob-3: rgba(249, 115, 22, 0.14);
+      --bg-canvas: #0B1120;
+      --card-bg: rgba(15, 23, 42, 0.72);
+      --card-bg-strong: rgba(30, 41, 59, 0.82);
+      --card-border: rgba(148, 163, 184, 0.16);
+      --card-shadow: 0 18px 42px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --pill-bg: rgba(30, 41, 59, 0.72);
+      --pill-border: rgba(148, 163, 184, 0.2);
+      --row-border: rgba(51, 65, 85, 0.65);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0;
       min-height: 100vh;
+      font-family: 'Inter', 'Noto Sans Devanagari', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
       overflow-x: hidden;
-      transition: background 0.3s ease, color 0.3s ease;
+      transition: background-color 0.35s ease, color 0.35s ease;
     }
 
-    /* Ambient Flux Background Blobs */
-    .ambient {
+    /* Ambient blurred background blobs matching Flux reference */
+    .ambient-layer {
       position: fixed;
       inset: 0;
-      z-index: -1;
-      overflow: hidden;
+      z-index: 0;
       pointer-events: none;
+      overflow: hidden;
     }
-    .blob {
+
+    .blob-amber {
       position: absolute;
-      border-radius: 50%;
-      filter: blur(90px);
+      top: -8%;
+      left: 36%;
+      width: 56vw;
+      height: 56vw;
+      max-width: 780px;
+      max-height: 780px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at center, rgba(253, 224, 71, 0.62) 0%, rgba(250, 204, 21, 0.38) 38%, rgba(245, 158, 11, 0.14) 64%, transparent 78%);
+      filter: blur(58px);
+      transition: opacity 0.4s ease;
     }
-    .blob-1 { width: 520px; height: 520px; background: var(--blob-1); top: -80px; right: 8%; }
-    .blob-2 { width: 460px; height: 460px; background: var(--blob-2); bottom: -100px; left: 4%; }
-    .blob-3 { width: 340px; height: 340px; background: var(--blob-3); top: 38%; left: 48%; }
 
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-      padding: 20px;
+    .blob-blue-left {
+      position: absolute;
+      top: 12%;
+      left: -10%;
+      width: 44vw;
+      height: 44vw;
+      max-width: 620px;
+      max-height: 620px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at center, rgba(203, 213, 225, 0.72) 0%, rgba(226, 232, 240, 0.35) 55%, transparent 75%);
+      filter: blur(52px);
     }
 
-    .glass {
-      background: var(--surface);
+    .blob-blue-right {
+      position: absolute;
+      bottom: -14%;
+      right: -8%;
+      width: 46vw;
+      height: 46vw;
+      max-width: 640px;
+      max-height: 640px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at center, rgba(186, 230, 253, 0.5) 0%, rgba(203, 213, 225, 0.32) 50%, transparent 78%);
+      filter: blur(60px);
+    }
+
+    .blob-warm-bottom {
+      position: absolute;
+      bottom: -12%;
+      left: 16%;
+      width: 34vw;
+      height: 30vw;
+      max-width: 500px;
+      max-height: 420px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at center, rgba(253, 224, 71, 0.28) 0%, transparent 72%);
+      filter: blur(54px);
+    }
+
+    body.dark .blob-amber {
+      opacity: 0.22;
+    }
+    body.dark .blob-blue-left,
+    body.dark .blob-blue-right {
+      opacity: 0.16;
+    }
+    body.dark .blob-warm-bottom {
+      opacity: 0.12;
+    }
+
+    /* Frosted glass card */
+    .glass-card {
+      background: var(--card-bg);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      box-shadow: var(--shadow);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
     }
 
-    /* Navbar */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 12px 18px;
-      margin-bottom: 20px;
-      flex-wrap: wrap;
+    .glass-card:hover {
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-    }
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--text);
-      color: var(--accent);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 1rem;
-    }
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .lang-group {
-      display: inline-flex;
-      background: var(--surface-strong);
-      border: 1px solid var(--border-subtle);
-      border-radius: 999px;
-      padding: 3px;
-    }
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
-      cursor: pointer;
+
+    .glass-pill {
+      background: var(--pill-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--pill-border);
+      color: var(--text-primary);
       transition: all 0.2s ease;
     }
-    .lang-btn.active {
-      background: var(--text);
-      color: var(--bg);
+
+    .glass-pill:hover {
+      background: var(--card-bg-strong);
+      transform: translateY(-1px);
     }
-    .icon-btn {
-      border: 1px solid var(--border-subtle);
-      background: var(--surface-strong);
-      color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 1rem;
-      display: grid;
-      place-items: center;
-    }
-    .cta-btn {
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-      border-radius: 999px;
-      padding: 9px 18px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.86rem;
-      cursor: pointer;
+
+    .cta-yellow {
+      background: var(--accent-yellow);
+      color: #111827;
       box-shadow: 0 6px 18px rgba(250, 204, 21, 0.35);
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-    .cta-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
-
-    /* Hero greeting */
-    .hero {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
-    .hero h1 { font-size: clamp(1.5rem, 2.5vw, 2.1rem); font-weight: 700; letter-spacing: -0.025em; }
-    .hero p { color: var(--muted); font-size: 0.94rem; margin-top: 4px; }
-    .quick-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-    .pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--surface-strong);
-      border: 1px solid var(--border-subtle);
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text);
+      transition: all 0.2s ease;
     }
 
-    /* Main Grid */
-    .grid-top {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    .card { padding: 20px; }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 8px;
-    }
-    .card-title { font-size: 0.96rem; font-weight: 700; }
-    .badge-tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(250, 204, 21, 0.28);
-      color: #854d0e;
-    }
-    body.dark .badge-tag { color: #fde047; }
-
-    /* Necessary Docs Checklist */
-    .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .doc-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--surface-strong);
-      border: 1px solid var(--border-subtle);
-      cursor: pointer;
-      transition: border-color 0.2s ease, transform 0.15s ease;
-    }
-    .doc-item:hover { transform: translateY(-1px); border-color: var(--info); }
-    .doc-item input { width: 17px; height: 17px; accent-color: var(--success); cursor: pointer; }
-    .doc-meta { display: flex; flex-direction: column; }
-    .doc-name { font-size: 0.88rem; font-weight: 600; }
-    .doc-sub { font-size: 0.74rem; color: var(--muted); }
-
-    /* Upload Dropzone */
-    .dropzone {
-      margin-top: 14px;
-      border: 1.5px dashed rgba(100, 116, 139, 0.45);
-      border-radius: 16px;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: rgba(255, 255, 255, 0.35);
-      flex-wrap: wrap;
-    }
-    body.dark .dropzone { background: rgba(15, 23, 42, 0.35); }
-    .dropzone-text strong { font-size: 0.86rem; display: block; }
-    .dropzone-text span { font-size: 0.76rem; color: var(--muted); }
-    .upload-btn {
-      padding: 7px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border-subtle);
-      background: var(--surface-strong);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.8rem;
-      cursor: pointer;
+    .cta-yellow:hover {
+      background: var(--accent-yellow-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(250, 204, 21, 0.45);
     }
 
-    /* Readiness Gauge */
-    .gauge-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding-top: 6px;
-    }
-    .gauge-svg { width: 230px; max-width: 100%; height: auto; }
-    .gauge-score { font-size: 2rem; font-weight: 800; margin-top: -34px; letter-spacing: -0.03em; }
-    .gauge-label { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-    .gauge-mini-list {
-      width: 100%;
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .mini-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.8rem;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: var(--surface-strong);
-      border: 1px solid var(--border-subtle);
-    }
-    .status-ok { color: var(--success); font-weight: 700; }
-    .status-warn { color: var(--warning); font-weight: 700; }
-    .status-err { color: var(--danger); font-weight: 700; }
-
-    /* KPI Row */
-    .grid-kpi {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-    .kpi { padding: 16px 18px; }
-    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
-    .kpi-value { font-size: 1.5rem; font-weight: 800; margin: 6px 0 4px; letter-spacing: -0.02em; }
-    .kpi-sub { font-size: 0.74rem; color: var(--muted); }
-    .sparkline { width: 100%; height: 26px; margin-top: 8px; }
-
-    /* Bottom Row */
-    .grid-bottom {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 16px;
+    /* Smooth toast */
+    #toast {
+      transition: opacity 0.28s ease, transform 0.28s ease;
     }
 
-    /* Table */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border-subtle); }
-    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-    .alert-pill {
-      border: none;
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      transition: opacity 0.2s ease, transform 0.15s ease;
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-    .alert-pill:hover { transform: scale(1.03); }
-    .pill-warn { background: rgba(245, 158, 11, 0.2); color: #b45309; }
-    body.dark .pill-warn { color: #fcd34d; }
-    .pill-err { background: rgba(239, 68, 68, 0.18); color: #b91c1c; }
-    body.dark .pill-err { color: #fca5a5; }
-    .pill-ok { background: rgba(16, 185, 129, 0.18); color: #047857; }
-    body.dark .pill-ok { color: #6ee7b7; }
-
-    /* Segmented Progress Bar */
-    .seg-bar {
-      display: flex;
-      height: 28px;
-      border-radius: 10px;
-      overflow: hidden;
-      gap: 4px;
-      margin: 14px 0 12px;
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
     }
-    .seg-a { background: #3b82f6; border-radius: 6px; transition: width 0.3s ease; }
-    .seg-b { background: #f59e0b; border-radius: 6px; transition: width 0.3s ease; }
-    .seg-c { background: #10b981; border-radius: 6px; transition: width 0.3s ease; }
-    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.76rem; color: var(--muted); }
-    .legend span { display: inline-flex; align-items: center; gap: 6px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
 
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      background: var(--text);
-      color: var(--bg);
-      padding: 11px 18px;
-      border-radius: 14px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.22);
-      opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 50;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    @media (max-width: 960px) {
-      .grid-top, .grid-bottom { grid-template-columns: 1fr; }
-      .grid-kpi { grid-template-columns: repeat(2, 1fr); }
-      .checklist { grid-template-columns: 1fr; }
+    .seg-bar-block {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
   </style>
 </head>
-<body>
-  <div class="ambient">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
+<body class="antialiased">
+  <!-- Ambient Background Blobs -->
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="blob-blue-left"></div>
+    <div class="blob-amber"></div>
+    <div class="blob-blue-right"></div>
+    <div class="blob-warm-bottom"></div>
   </div>
 
-  <div class="container">
-    <!-- Topbar -->
-    <header class="glass topbar">
-      <div class="brand">
-        <div class="brand-badge">F</div>
-        <span>FormEase <small style="font-weight:500;color:var(--muted);font-size:0.78rem;">by Team Bond</small></span>
-      </div>
-      <div class="nav-actions">
-        <div class="lang-group" role="group" aria-label="Language switcher">
-          <button class="lang-btn active" data-lang="en">English</button>
-          <button class="lang-btn" data-lang="hi">हिन्दी</button>
-          <button class="lang-btn" data-lang="mr">मराठी</button>
+  <!-- Main App Wrapper -->
+  <div class="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+
+    <!-- 1. Top Navigation Bar -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <!-- Left: Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#111827] dark:bg-[#FDE047] flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="4" width="7" height="7" rx="2" fill="#FDE047" />
+            <rect x="13" y="4" width="7" height="7" rx="2" fill="#38BDF8" />
+            <rect x="4" y="13" width="7" height="7" rx="2" fill="#22C55E" />
+            <rect x="13" y="13" width="7" height="7" rx="2" fill="#F97316" />
+          </svg>
         </div>
-        <button class="icon-btn" id="themeToggle" title="Toggle Light/Dark Mode">☀️</button>
-        <button class="cta-btn" id="verifyBtn" data-i18n="cta_verify">Run AI Check</button>
+        <div class="leading-tight">
+          <div class="text-[17px] font-bold tracking-tight" style="color: var(--text-primary);">FormEase</div>
+          <div class="text-[11px] font-medium" style="color: var(--text-secondary);">by Team Bond</div>
+        </div>
+      </div>
+
+      <!-- Center: Pill Navigation Bar -->
+      <nav class="glass-pill rounded-full p-1 flex items-center gap-1 overflow-x-auto max-w-full shadow-sm" aria-label="Primary Navigation">
+        <button data-nav="dashboard" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#111827] text-white transition-all whitespace-nowrap">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span data-i18n="nav_dashboard">Dashboard</span>
+        </button>
+        <button data-nav="necessary" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium opacity-75 hover:opacity-100 transition-all whitespace-nowrap" style="color: var(--text-primary);" title="Necessary Docs">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="hidden md:inline" data-i18n="nav_docs">Necessary Docs</span>
+        </button>
+        <button data-nav="upload" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium opacity-75 hover:opacity-100 transition-all whitespace-nowrap" style="color: var(--text-primary);" title="Upload Guideline">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="hidden md:inline" data-i18n="nav_upload">Upload</span>
+        </button>
+        <button data-nav="guide" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium opacity-75 hover:opacity-100 transition-all whitespace-nowrap" style="color: var(--text-primary);" title="Step 2.5 Guide">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <span class="hidden md:inline" data-i18n="nav_guide">Step 2.5 Guide</span>
+        </button>
+        <button data-nav="format" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium opacity-75 hover:opacity-100 transition-all whitespace-nowrap" style="color: var(--text-primary);" title="Format Check">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span class="hidden md:inline" data-i18n="nav_format">Format Check</span>
+        </button>
+        <button data-nav="history" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium opacity-75 hover:opacity-100 transition-all whitespace-nowrap" style="color: var(--text-primary);" title="History">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </button>
+      </nav>
+
+      <!-- Right: Utility Controls -->
+      <div class="flex items-center gap-2">
+        <button id="searchBtn" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center" title="Search rules or documents">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+
+        <!-- Light / Dark Mode Toggle -->
+        <button id="themeToggle" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
+          <svg id="iconSun" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="iconMoon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <!-- Language Switcher -->
+        <div class="glass-pill rounded-full px-2.5 h-9 flex items-center gap-1.5 text-xs font-medium">
+          <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <select id="langSelect" class="bg-transparent outline-none cursor-pointer font-semibold text-xs pr-1" style="color: var(--text-primary);" aria-label="Language">
+            <option value="en" class="text-slate-900">English</option>
+            <option value="hi" class="text-slate-900">हिन्दी</option>
+            <option value="mr" class="text-slate-900">मराठी</option>
+          </select>
+        </div>
+
+        <!-- Avatar Pill -->
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#F97316] to-[#FACC15] text-[#111827] font-bold text-xs flex items-center justify-center shadow-sm border-2 border-white/80 cursor-pointer" title="Krishna Singh (Team Lead)">
+          KS
+        </div>
       </div>
     </header>
 
-    <!-- Hero -->
-    <section class="hero">
+    <!-- 2. Greeting & Quick Action Row -->
+    <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
       <div>
-        <h1 data-i18n="hero_title">Welcome back, Krishna</h1>
-        <p data-i18n="hero_sub">AI-powered document validation, format verification, and mismatch prevention.</p>
+        <h1 id="greetingTitle" class="text-3xl sm:text-[34px] font-bold tracking-tight leading-tight" style="color: var(--text-primary);">
+          Welcome Back, Krishna
+        </h1>
+        <p id="greetingSubtitle" class="text-sm mt-1" style="color: var(--text-secondary);">
+          Team Bond &bull; Scholarship &amp; Government Scheme AI Validator
+        </p>
       </div>
-      <div class="quick-pills">
-        <span class="pill" data-i18n="pill_step1">Step 1: Guideline</span>
-        <span class="pill" data-i18n="pill_step25">Step 2.5: Input Guidance</span>
-        <span class="pill" data-i18n="pill_step3">Step 3: Format Check</span>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="qaUpload" class="glass-pill rounded-full px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5">
+          <span>+</span> <span data-i18n="qa_upload">Upload Guideline</span>
+        </button>
+        <button id="qaFormat" class="glass-pill rounded-full px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#0EA5E9]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span data-i18n="qa_format">Check Format</span>
+        </button>
+        <button id="qaGuide" class="glass-pill rounded-full px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#F97316]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+          <span data-i18n="qa_guide">Step 2.5 Guide</span>
+        </button>
+        <button id="qaDocs" class="glass-pill rounded-full px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#16A34A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span data-i18n="qa_docs">Necessary Docs</span>
+        </button>
+        <button id="runCheckBtn" class="cta-yellow rounded-full px-4 py-2 text-xs font-bold flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span data-i18n="qa_cta">Run AI Check</span>
+        </button>
       </div>
     </section>
 
-    <!-- Top Grid -->
-    <section class="grid-top">
-      <!-- Necessary Docs & Upload -->
-      <div class="glass card">
-        <div class="card-header">
-          <span class="card-title" data-i18n="nec_title">Necessary Docs (Required for Everyone)</span>
-          <span class="badge-tag" data-i18n="nec_badge">Mandatory Regardless of Category</span>
-        </div>
-        <div class="checklist">
-          <label class="doc-item">
-            <input type="checkbox" class="doc-check" checked />
-            <div class="doc-meta">
-              <span class="doc-name" data-i18n="doc_aadhaar">Aadhaar Card</span>
-              <span class="doc-sub" data-i18n="doc_aadhaar_sub">Identity & UIDAI Verification</span>
+    <!-- 3. Top Grid: Asymmetric Cards (Necessary Docs + Readiness Score) -->
+    <section id="sectionTop" class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-5">
+      <!-- Left Card: Necessary Docs (4.5 / 12 cols -> lg:col-span-5) -->
+      <div class="glass-card p-5 lg:col-span-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-[17px] font-bold" style="color: var(--text-primary);" data-i18n="necessary_title">Necessary Docs</h2>
+              <p class="text-xs mt-0.5 leading-relaxed" style="color: var(--text-secondary);" data-i18n="necessary_sub">
+                Mandatory documents required regardless of reservation/category.
+              </p>
             </div>
-          </label>
-          <label class="doc-item">
-            <input type="checkbox" class="doc-check" id="domicileCheck" />
-            <div class="doc-meta">
-              <span class="doc-name" data-i18n="doc_domicile">Domicile Certificate</span>
-              <span class="doc-sub" data-i18n="doc_domicile_sub">State Residency Proof</span>
-            </div>
-          </label>
-          <label class="doc-item">
-            <input type="checkbox" class="doc-check" checked />
-            <div class="doc-meta">
-              <span class="doc-name" data-i18n="doc_lc">Leaving Certificate (LC)</span>
-              <span class="doc-sub" data-i18n="doc_lc_sub">Exact Legal Name & DOB</span>
-            </div>
-          </label>
-          <label class="doc-item">
-            <input type="checkbox" class="doc-check" checked />
-            <div class="doc-meta">
-              <span class="doc-name" data-i18n="doc_income">Income Certificate</span>
-              <span class="doc-sub" data-i18n="doc_income_sub">Current FY Validity</span>
-            </div>
-          </label>
-        </div>
-
-        <div class="dropzone">
-          <div class="dropzone-text">
-            <strong data-i18n="up_title">Step 1: Upload Scheme Guideline (PDF / Image)</strong>
-            <span id="uploadStatus" data-i18n="up_sub">Loaded: National Scholarship Portal 2026–27 Guidelines.pdf</span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
+              All Categories
+            </span>
           </div>
-          <input type="file" id="guidelineInput" accept=".pdf,.png,.jpg,.jpeg" hidden />
-          <button class="upload-btn" id="uploadTrigger" data-i18n="up_btn">Upload File</button>
-        </div>
-      </div>
 
-      <!-- Readiness Gauge -->
-      <div class="glass card">
-        <div class="card-header">
-          <span class="card-title" data-i18n="gauge_title">Readiness Score</span>
-          <span class="badge-tag" id="readyStatusTag">Almost Ready</span>
-        </div>
-        <div class="gauge-wrap">
-          <svg class="gauge-svg" viewBox="0 0 220 125">
-            <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="rgba(148,163,184,0.28)" stroke-width="16" stroke-linecap="round"/>
-            <path id="gaugeArc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="url(#grad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="70"/>
-            <defs>
-              <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#f97316"/>
-                <stop offset="55%" stop-color="#facc15"/>
-                <stop offset="100%" stop-color="#10b981"/>
-              </linearGradient>
-            </defs>
-          </svg>
-          <div class="gauge-score" id="scoreText">75%</div>
-          <div class="gauge-label" data-i18n="gauge_sub">Click warnings or checkboxes to resolve</div>
-        </div>
-        <div class="gauge-mini-list">
-          <div class="mini-row">
-            <span data-i18n="mini_docs">Mandatory Docs</span>
-            <span class="status-warn" id="miniDocsVal">3 / 4</span>
+          <!-- Progress Bar -->
+          <div class="mt-4 mb-4">
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <span style="color: var(--text-secondary);" data-i18n="completion_label">Completion</span>
+              <span id="docsProgressText" style="color: var(--text-primary);">75%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-slate-700/70 overflow-hidden">
+              <div id="docsProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#22C55E] to-[#16A34A] transition-all duration-500" style="width: 75%;"></div>
+            </div>
           </div>
-          <div class="mini-row">
-            <span data-i18n="mini_mismatch">Step 2.5 Mismatches</span>
-            <span class="status-err" id="miniMismatchVal">2 Pending</span>
+
+          <!-- Interactive Checklist -->
+          <div id="docsChecklist" class="space-y-2.5">
+            <!-- Rendered by JS -->
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- KPI Row -->
-    <section class="grid-kpi">
-      <div class="glass kpi">
-        <div class="kpi-label" data-i18n="kpi1_label">Docs Verified</div>
-        <div class="kpi-value" id="kpiDocs">3 / 4</div>
-        <div class="kpi-sub" data-i18n="kpi1_sub">Step 2 Extraction</div>
-        <svg class="sparkline" viewBox="0 0 120 26"><polyline fill="none" stroke="#10b981" stroke-width="2.5" points="0,22 25,18 50,19 75,10 100,12 120,4"/></svg>
-      </div>
-      <div class="glass kpi">
-        <div class="kpi-label" data-i18n="kpi2_label">Eligibility Cap</div>
-        <div class="kpi-value">₹8 Lakh</div>
-        <div class="kpi-sub" data-i18n="kpi2_sub">Annual Family Income</div>
-        <svg class="sparkline" viewBox="0 0 120 26"><polyline fill="none" stroke="#3b82f6" stroke-width="2.5" points="0,18 25,16 50,13 75,14 100,8 120,6"/></svg>
-      </div>
-      <div class="glass kpi">
-        <div class="kpi-label" data-i18n="kpi3_label">Name Accuracy</div>
-        <div class="kpi-value" id="kpiAcc">84%</div>
-        <div class="kpi-sub" data-i18n="kpi3_sub">Aadhaar vs LC Match</div>
-        <svg class="sparkline" viewBox="0 0 120 26"><polyline fill="none" stroke="#f59e0b" stroke-width="2.5" points="0,20 30,14 60,15 90,9 120,5"/></svg>
-      </div>
-      <div class="glass kpi">
-        <div class="kpi-label" data-i18n="kpi4_label">Deadline</div>
-        <div class="kpi-value">15 Jan</div>
-        <div class="kpi-sub" data-i18n="kpi4_sub">25 Days Remaining</div>
-        <svg class="sparkline" viewBox="0 0 120 26"><polyline fill="none" stroke="#ef4444" stroke-width="2.5" points="0,8 30,12 60,10 90,16 120,21"/></svg>
-      </div>
-    </section>
+      <!-- Spacer visual breathing area on desktop handled by grid; Right Card spans 7 cols for balanced Flux look -->
+      <div class="glass-card p-5 lg:col-span-7 flex flex-col sm:flex-row items-center gap-6">
+        <!-- Gauge Column -->
+        <div class="flex-1 flex flex-col items-center justify-center w-full">
+          <div class="w-full flex items-center justify-between mb-1">
+            <h2 class="text-[17px] font-bold" style="color: var(--text-primary);" data-i18n="readiness_title">Readiness Score</h2>
+            <span id="readinessBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+              Live Pulse
+            </span>
+          </div>
 
-    <!-- Bottom Grid -->
-    <section class="grid-bottom">
-      <!-- Step 2.5 AI Input Guidance Table -->
-      <div class="glass card">
-        <div class="card-header">
-          <span class="card-title" data-i18n="tbl_title">Step 2.5: AI Input Guidance (Avoid Mismatches)</span>
-          <span class="badge-tag" data-i18n="tbl_badge">Click status to fix</span>
+          <!-- Segmented Semicircular Arc Gauge (SVG) -->
+          <div class="relative w-full max-w-[300px] aspect-[16/10] flex items-center justify-center mt-1">
+            <svg viewBox="0 0 260 155" class="w-full h-full overflow-visible">
+              <!-- Track -->
+              <path d="M 30 135 A 100 100 0 0 1 230 135" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="18" stroke-linecap="round" />
+              <!-- Orange Segment (Left) -->
+              <path d="M 30 135 A 100 100 0 0 1 112 37" fill="none" stroke="#F97316" stroke-width="18" stroke-linecap="round" />
+              <!-- Green Segment (Center) -->
+              <path d="M 122 35 A 100 100 0 0 1 195 60" fill="none" stroke="#22C55E" stroke-width="18" stroke-linecap="round" />
+              <!-- Blue Segment (Right) -->
+              <path d="M 203 69 A 100 100 0 0 1 230 135" fill="none" stroke="#0EA5E9" stroke-width="18" stroke-linecap="round" />
+              <!-- Dynamic Indicator Needle Dot -->
+              <circle id="gaugeIndicator" cx="180" cy="49" r="7" fill="#FFFFFF" stroke="#111827" stroke-width="3" style="transition: all 0.55s cubic-bezier(0.22,1,0.36,1);" />
+            </svg>
+            <div class="absolute bottom-2 inset-x-0 text-center">
+              <div class="text-[11px] font-medium uppercase tracking-wider" style="color: var(--text-secondary);" data-i18n="score_label">Pre-Submission Score</div>
+              <div id="readinessScoreValue" class="text-5xl font-extrabold tracking-tight leading-none mt-1" style="color: var(--text-primary);">75%</div>
+            </div>
+          </div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th data-i18n="th_field">Form Field</th>
-                <th data-i18n="th_source">Copy Exact From</th>
-                <th data-i18n="th_alert">Alert / Format Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-i18n="row1_field"><strong>Full Name</strong></td>
-                <td data-i18n="row1_src">Leaving Certificate (LC)</td>
-                <td><button class="alert-pill pill-warn fix-btn" data-fixed="false" data-i18n="row1_warn">⚠ Aadhaar differs</button></td>
-              </tr>
-              <tr>
-                <td data-i18n="row2_field"><strong>Date of Birth</strong></td>
-                <td data-i18n="row2_src">10th Marksheet / LC</td>
-                <td><span class="alert-pill pill-ok" data-i18n="row2_ok">✓ Matched</span></td>
-              </tr>
-              <tr>
-                <td data-i18n="row3_field"><strong>Caste Certificate</strong></td>
-                <td data-i18n="row3_src">Central / NCL OBC Format</td>
-                <td><button class="alert-pill pill-err fix-btn" data-fixed="false" data-i18n="row3_err">⚠ Don't use State OBC</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
 
-      <!-- Segmented Breakdown -->
-      <div class="glass card">
-        <div class="card-header">
-          <span class="card-title" data-i18n="seg_title">Application Progress Breakdown</span>
-        </div>
-        <p style="font-size:0.84rem;color:var(--muted);" data-i18n="seg_sub">Visual breakdown of verified documents, pending checks, and remaining warnings.</p>
-        <div class="seg-bar">
-          <div class="seg-c" id="segOk" style="width:60%"></div>
-          <div class="seg-b" id="segWarn" style="width:20%"></div>
-          <div class="seg-a" id="segPend" style="width:20%"></div>
-        </div>
-        <div class="legend">
-          <span><i class="dot" style="background:#10b981"></i> <span data-i18n="leg_ok">Verified</span></span>
-          <span><i class="dot" style="background:#f59e0b"></i> <span data-i18n="leg_warn">Action Needed</span></span>
-          <span><i class="dot" style="background:#3b82f6"></i> <span data-i18n="leg_pend">Missing Docs</span></span>
-        </div>
-        <div class="mini-row" style="margin-top:18px;">
-          <span data-i18n="next_label">Next Action</span>
-          <strong id="nextActionText" style="font-size:0.78rem;text-align:right;" data-i18n="next_default">Upload Domicile & resolve 2 alerts</strong>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <div class="toast" id="toast">AI Check complete!</div>
-
-  <script>
-    const i18n = {
-      en: {
-        cta_verify: "Run AI Check",
-        hero_title: "Welcome back, Krishna",
-        hero_sub: "AI-powered document validation, format verification, and mismatch prevention.",
-        pill_step1: "Step 1: Guideline",
-        pill_step25: "Step 2.5: Input Guidance",
-        pill_step3: "Step 3: Format Check",
-        nec_title: "Necessary Docs (Required for Everyone)",
-        nec_badge: "Mandatory Regardless of Category",
-        doc_aadhaar: "Aadhaar Card",
-        doc_aadhaar_sub: "Identity & UIDAI Verification",
-        doc_domicile: "Domicile Certificate",
-        doc_domicile_sub: "State Residency Proof",
-        doc_lc: "Leaving Certificate (LC)",
-        doc_lc_sub: "Exact Legal Name & DOB",
-        doc_income: "Income Certificate",
-        doc_income_sub: "Current FY Validity",
-        up_title: "Step 1: Upload Scheme Guideline (PDF / Image)",
-        up_sub: "Loaded: National Scholarship Portal 2026–27 Guidelines.pdf",
-        up_btn: "Upload File",
-        gauge_title: "Readiness Score",
-        gauge_sub: "Click warnings or checkboxes to resolve",
-        mini_docs: "Mandatory Docs",
-        mini_mismatch: "Step 2.5 Mismatches",
-        kpi1_label: "Docs Verified",
-        kpi1_sub: "Step 2 Extraction",
-        kpi2_label: "Eligibility Cap",
-        kpi2_sub: "Annual Family Income",
-        kpi3_label: "Name Accuracy",
-        kpi3_sub: "Aadhaar vs LC Match",
-        kpi4_label: "Deadline",
-        kpi4_sub: "25 Days Remaining",
-        tbl_title: "Step 2.5: AI Input Guidance (Avoid Mismatches)",
-        tbl_badge: "Click status to fix",
-        th_field: "Form Field",
-        th_source: "Copy Exact From",
-        th_alert: "Alert / Format Status",
-        row1_field: "Full Name",
-        row1_src: "Leaving Certificate (LC)",
-        row1_warn: "⚠ Aadhaar differs",
-        row2_field: "Date of Birth",
-        row2_src: "10th Marksheet / LC",
-        row2_ok: "✓ Matched",
-        row3_field: "Caste Certificate",
-        row3_src: "Central / NCL OBC Format",
-        row3_err: "⚠ Don't use State OBC",
-        seg_title: "Application Progress Breakdown",
-        seg_sub: "Visual breakdown of verified documents, pending checks, and remaining warnings.",
-        leg_ok: "Verified",
-        leg_warn: "Action Needed",
-        leg_pend: "Missing Docs",
-        next_label: "Next Action",
-        next_default: "Upload Domicile & resolve 2 alerts",
-        next_done: "All set! Ready to submit.",
-        fixed_text: "✓ Fixed",
-        toast_check: "AI validation refreshed!",
-        toast_fix: "Issue marked as resolved.",
-        toast_upload: "Guideline uploaded & analyzed!"
-      },
-      hi: {
-        cta_verify: "AI जाँच चलाएँ",
-        hero_title: "स्वागत है, कृष्णा",
-        hero_sub: "AI-आधारित दस्तावेज़ जाँच, फ़ॉर्मेट सत्यापन और नाम-मिलान सुरक्षा।",
-        pill_step1: "चरण 1: गाइडलाइन",
-        pill_step25: "चरण 2.5: इनपुट मार्गदर्शन",
-        pill_step3: "चरण 3: फ़ॉर्मेट जाँच",
-        nec_title: "ज़रूरी दस्तावेज़ (सभी के लिए अनिवार्य)",
-        nec_badge: "आरक्षण के बिना भी आवश्यक",
-        doc_aadhaar: "आधार कार्ड",
-        doc_aadhaar_sub: "पहचान और UIDAI सत्यापन",
-        doc_domicile: "अधिवास प्रमाणपत्र (Domicile)",
-        doc_domicile_sub: "राज्य निवासी प्रमाण",
-        doc_lc: "लीविंग सर्टिफिकेट (LC)",
-        doc_lc_sub: "सही कानूनी नाम और जन्मतिथि",
-        doc_income: "आय प्रमाणपत्र",
-        doc_income_sub: "चालू वित्तीय वर्ष की वैधता",
-        up_title: "चरण 1: योजना गाइडलाइन अपलोड करें (PDF / इमेज)",
-        up_sub: "लोड किया गया: National Scholarship Portal 2026–27.pdf",
-        up_btn: "फ़ाइल अपलोड करें",
-        gauge_title: "तैयारी स्कोर",
-        gauge_sub: "सुधारने के लिए चेतावनी या चेकबॉक्स पर क्लिक करें",
-        mini_docs: "अनिवार्य दस्तावेज़",
-        mini_mismatch: "चरण 2.5 त्रुटियाँ",
-        kpi1_label: "सत्यापित दस्तावेज़",
-        kpi1_sub: "चरण 2 विश्लेषण",
-        kpi2_label: "पात्रता सीमा",
-        kpi2_sub: "वार्षिक पारिवारिक आय",
-        kpi3_label: "नाम सटीकता",
-        kpi3_sub: "आधार बनाम LC मिलान",
-        kpi4_label: "अंतिम तिथि",
-        kpi4_sub: "25 दिन शेष",
-        tbl_title: "चरण 2.5: AI इनपुट मार्गदर्शन (गलती से बचें)",
-        tbl_badge: "सही करने हेतु क्लिक करें",
-        th_field: "फ़ॉर्म फ़ील्ड",
-        th_source: "यहाँ से सटीक कॉपी करें",
-        th_alert: "अलर्ट / फ़ॉर्मेट स्थिति",
-        row1_field: "पूरा नाम",
-        row1_src: "लीविंग सर्टिफिकेट (LC)",
-        row1_warn: "⚠ आधार में नाम अलग है",
-        row2_field: "जन्म तिथि",
-        row2_src: "10वीं मार्कशीट / LC",
-        row2_ok: "✓ मिलान सही",
-        row3_field: "जाति प्रमाणपत्र",
-        row3_src: "सेंट्रल / NCL OBC फ़ॉर्मेट",
-        row3_err: "⚠ राज्य OBC उपयोग न करें",
-        seg_title: "आवेदन प्रगति विवरण",
-        seg_sub: "सत्यापित दस्तावेज़, बाकी जाँच और चेतावनियों का पूरा दृश्य।",
-        leg_ok: "सत्यापित",
-        leg_warn: "कार्रवाई ज़रूरी",
-        leg_pend: "गायब दस्तावेज़",
-        next_label: "अगला कदम",
-        next_default: "Domicile अपलोड करें और 2 अलर्ट ठीक करें",
-        next_done: "सब तैयार है! सबमिट कर सकते हैं।",
-        fixed_text: "✓ ठीक किया गया",
-        toast_check: "AI जाँच पूरी हुई!",
-        toast_fix: "समस्या हल हो गई।",
-        toast_upload: "गाइडलाइन अपलोड और विश्लेषण पूरा!"
-      },
-      mr: {
-        cta_verify: "AI तपासणी करा",
-        hero_title: "स्वागत आहे, कृष्णा",
-        hero_sub: "AI-आधारित कागदपत्र पडताळणी, फॉरमॅट तपासणी आणि नाव-तफावत संरक्षण.",
-        pill_step1: "पायरी 1: मार्गदर्शिका",
-        pill_step25: "पायरी 2.5: इनपुट मार्गदर्शन",
-        pill_step3: "पायरी 3: फॉरमॅट तपासणी",
-        nec_title: "आवश्यक कागदपत्रे (सर्वांसाठी अनिवार्य)",
-        nec_badge: "प्रवर्गाव्यतिरिक्त सर्वांसाठी आवश्यक",
-        doc_aadhaar: "आधार कार्ड",
-        doc_aadhaar_sub: "ओळख व UIDAI पडताळणी",
-        doc_domicile: "अधिवास प्रमाणपत्र (Domicile)",
-        doc_domicile_sub: "राज्य रहिवासी पुरावा",
-        doc_lc: "लिव्हिंग सर्टिफिकेट (LC)",
-        doc_lc_sub: "अचूक कायदेशीर नाव आणि जन्मतारीख",
-        doc_income: "उत्पन्नाचा दाखला",
-        doc_income_sub: "चालू आर्थिक वर्ष वैधता",
-        up_title: "पायरी 1: योजना मार्गदर्शिका अपलोड करा (PDF / इमेज)",
-        up_sub: "लोड केलेले: National Scholarship Portal 2026–27.pdf",
-        up_btn: "फाईल अपलोड करा",
-        gauge_title: "तयारी स्कोअर",
-        gauge_sub: "दुरुस्त करण्यासाठी चेतावणी किंवा चेकबॉक्सवर क्लिक करा",
-        mini_docs: "अनिवार्य कागदपत्रे",
-        mini_mismatch: "पायरी 2.5 तफावत",
-        kpi1_label: "पडताळलेली कागदपत्रे",
-        kpi1_sub: "पायरी 2 विश्लेषण",
-        kpi2_label: "पात्रता मर्यादा",
-        kpi2_sub: "वार्षिक कौटुंबिक उत्पन्न",
-        kpi3_label: "नाव अचूकता",
-        kpi3_sub: "आधार विरुद्ध LC जुळणी",
-        kpi4_label: "अंतिम तारीख",
-        kpi4_sub: "25 दिवस शिल्लक",
-        tbl_title: "पायरी 2.5: AI इनपुट मार्गदर्शन (चुका टाळा)",
-        tbl_badge: "दुरुस्त करण्यासाठी क्लिक करा",
-        th_field: "फॉर्म फील्ड",
-        th_source: "येथून अचूक कॉपी करा",
-        th_alert: "अलर्ट / फॉरमॅट स्थिती",
-        row1_field: "पूर्ण नाव",
-        row1_src: "लिव्हिंग सर्टिफिकेट (LC)",
-        row1_warn: "⚠ आधारवरील नाव वेगळे आहे",
-        row2_field: "जन्मतारीख",
-        row2_src: "10वी गुणपत्रक / LC",
-        row2_ok: "✓ जुळणी अचूक",
-        row3_field: "जातीचा दाखला",
-        row3_src: "सेंट्रल / NCL OBC फॉरमॅट",
-        row3_err: "⚠ राज्य OBC वापरू नका",
-        seg_title: "अर्ज प्रगती तपशील",
-        seg_sub: "पडताळलेली कागदपत्रे, प्रलंबित तपासण्या आणि चेतावण्यांचा आढावा.",
-        leg_ok: "पडताळले",
-        leg_warn: "कृती आवश्यक",
-        leg_pend: "गहाळ कागदपत्रे",
-        next_label: "पुढील कृती",
-        next_default: "Domicile अपलोड करा आणि 2 अलर्ट दुरुस्त करा",
-        next_done: "सर्व तयार! सबमिट करू शकता.",
-        fixed_text: "✓ दुरुस्त केले",
-        toast_check: "AI पडताळणी अद्यतनित झाली!",
-        toast_fix: "समस्या दुरुस्त म्हणून चिन्हांकित केली.",
-        toast_upload: "मार्गदर्शिका अपलोड व विश्लेषण पूर्ण!"
-      }
-    };
-
-    let currentLang = 'en';
-    const toastEl = document.getElementById('toast');
-
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      setTimeout(() => toastEl.classList.remove('show'), 2200);
-    }
-
-    function applyLanguage(lang) {
-      currentLang = lang;
-      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (el.classList.contains('fix-btn') && el.dataset.fixed === 'true') {
-          el.textContent = i18n[lang].fixed_text;
-        } else if (i18n[lang][key]) {
-          el.textContent = i18n[lang][key];
-        }
-      });
-      updateDashboard();
-    }
-
-    function updateDashboard() {
-      const checks = [...document.querySelectorAll('.doc-check')];
-      const checkedCount = checks.filter(c => c.checked).length;
-      const fixBtns = [...document.querySelectorAll('.fix-btn')];
-      const pendingFixes = fixBtns.filter(b => b.dataset.fixed !== 'true').length;
-
-      const docScore = (checkedCount / checks.length) * 60;
-      const fixScore = ((fixBtns.length - pendingFixes) / fixBtns.length) * 40;
-      const total = Math.round(docScore + fixScore);
-
-      document.getElementById('scoreText').textContent = total + '%';
-      document.getElementById('kpiDocs').textContent = `${checkedCount} / ${checks.length}`;
-      document.getElementById('miniDocsVal').textContent = `${checkedCount} / ${checks.length}`;
-      document.getElementById('miniDocsVal').className = checkedCount === checks.length ? 'status-ok' : 'status-warn';
-      document.getElementById('miniMismatchVal').textContent = pendingFixes === 0 ? '0 Pending' : `${pendingFixes} Pending`;
-      document.getElementById('miniMismatchVal').className = pendingFixes === 0 ? 'status-ok' : 'status-err';
-      document.getElementById('kpiAcc').textContent = pendingFixes === 0 ? '100%' : (pendingFixes === 1 ? '92%' : '84%');
-
-      const arc = document.getElementById('gaugeArc');
-      const dashOffset = 283 - (283 * total) / 100;
-      arc.setAttribute('stroke-dashoffset', dashOffset);
-
-      const tag = document.getElementById('readyStatusTag');
-      const next = document.getElementById('nextActionText');
-      if (total === 100) {
-        tag.textContent = '100% Ready';
-        next.textContent = i18n[currentLang].next_done;
-      } else {
-        tag.textContent = 'Almost Ready';
-        next.textContent = i18n[currentLang].next_default;
-      }
-
-      const okW = Math.max(10, total);
-      const warnW = pendingFixes * 15;
-      const pendW = Math.max(0, 100 - okW - warnW);
-      document.getElementById('segOk').style.width = okW + '%';
-      document.getElementById('segWarn').style.width = warnW + '%';
-      document.getElementById('segPend').style.width = pendW + '%';
-    }
-
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
-    });
-
-    document.getElementById('themeToggle').addEventListener('click', () => {
-      document.body.classList.toggle('dark');
-      document.getElementById('themeToggle').textContent = document.body.classList.contains('dark') ? '🌙' : '☀️';
-    });
-
-    document.querySelectorAll('.doc-check').forEach(cb => {
-      cb.addEventListener('change', updateDashboard);
-    });
-
-    document.querySelectorAll('.fix-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn.dataset.fixed === 'true') return;
-        btn.dataset.fixed = 'true';
-        btn.className = 'alert-pill pill-ok fix-btn';
-        btn.textContent = i18n[currentLang].fixed_text;
-        updateDashboard();
-        showToast(i18n[currentLang].toast_fix);
-      });
-    });
-
-    document.getElementById('verifyBtn').addEventListener('click', () => {
-      updateDashboard();
-      showToast(i18n[currentLang].toast_check);
-    });
-
-    document.getElementById('uploadTrigger').addEventListener('click', () => {
-      document.getElementById('guidelineInput').click();
-    });
-
-    document.getElementById('guidelineInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        document.getElementById('uploadStatus').textContent = 'Loaded: ' + file.name;
-        showToast(i18n[currentLang].toast_upload);
-      }
-    });
-
-    updateDashboard();
-  </script>
-</body>
-</html>
+        <!-- 3 Compact Status Rows -->
+        <div class="w-full sm:w-[270px] space-y-3 border-t sm:border-t-0 sm:border-l pt-4 sm:pt-0 sm:pl-6" styl
