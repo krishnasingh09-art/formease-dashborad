@@ -1,383 +1,858 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FormEase — Team Bond | AI Scheme & Document Validator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>FormEase — by Team Bond</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-canvas: #EEF2F6;
-      --card-bg: rgba(255, 255, 255, 0.72);
-      --card-bg-strong: rgba(255, 255, 255, 0.86);
-      --card-border: rgba(255, 255, 255, 0.85);
-      --card-shadow: 0 12px 36px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
-      --text-primary: #111827;
-      --text-secondary: #64748B;
-      --text-muted: #94A3B8;
-      --pill-bg: rgba(255, 255, 255, 0.75);
-      --pill-border: rgba(226, 232, 240, 0.9);
-      --row-border: rgba(226, 232, 240, 0.75);
-      --accent-yellow: #FDE047;
-      --accent-yellow-hover: #FACC15;
-      --accent-orange: #F97316;
-      --accent-green: #16A34A;
-      --accent-blue: #0EA5E9;
+      --bg: #eef2f6;
+      --card: rgba(255, 255, 255, 0.78);
+      --card-solid: #ffffff;
+      --border: rgba(255, 255, 255, 0.85);
+      --line: rgba(15, 23, 42, 0.08);
+      --text: #0f172a;
+      --muted: #64748b;
+      --pill-dark: #0f172a;
+      --pill-dark-text: #ffffff;
+      --yellow: #fde047;
+      --yellow-hover: #facc15;
+      --green: #10b981;
+      --blue: #0ea5e9;
+      --orange: #f97316;
+      --red: #ef4444;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
     }
 
     body.dark {
-      --bg-canvas: #0B1120;
-      --card-bg: rgba(15, 23, 42, 0.72);
-      --card-bg-strong: rgba(30, 41, 59, 0.82);
-      --card-border: rgba(148, 163, 184, 0.16);
-      --card-shadow: 0 18px 42px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
-      --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
-      --pill-bg: rgba(30, 41, 59, 0.72);
-      --pill-border: rgba(148, 163, 184, 0.2);
-      --row-border: rgba(51, 65, 85, 0.65);
+      --bg: #0b1120;
+      --card: rgba(15, 23, 42, 0.78);
+      --card-solid: #111827;
+      --border: rgba(255, 255, 255, 0.10);
+      --line: rgba(255, 255, 255, 0.10);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --pill-dark: #f8fafc;
+      --pill-dark-text: #0f172a;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 72% 18%, rgba(253, 224, 71, 0.42), transparent 38%),
+        radial-gradient(circle at 20% 82%, rgba(186, 230, 253, 0.48), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(167, 243, 208, 0.35), transparent 36%),
+        var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      font-family: 'Inter', 'Noto Sans Devanagari', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-primary);
-      overflow-x: hidden;
-      transition: background-color 0.35s ease, color 0.35s ease;
+      padding: 18px 22px 32px;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
-    /* Ambient blurred background blobs matching Flux reference */
-    .ambient-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
+    body.dark {
+      background:
+        radial-gradient(circle at 72% 18%, rgba(250, 204, 21, 0.14), transparent 38%),
+        radial-gradient(circle at 20% 82%, rgba(14, 165, 233, 0.14), transparent 42%),
+        var(--bg);
     }
 
-    .blob-amber {
-      position: absolute;
-      top: -8%;
-      left: 36%;
-      width: 56vw;
-      height: 56vw;
-      max-width: 780px;
-      max-height: 780px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at center, rgba(253, 224, 71, 0.62) 0%, rgba(250, 204, 21, 0.38) 38%, rgba(245, 158, 11, 0.14) 64%, transparent 78%);
-      filter: blur(58px);
-      transition: opacity 0.4s ease;
+    .app { max-width: 1320px; margin: 0 auto; }
+
+    /* Top Nav */
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: #475569;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .brand-text strong { display: block; font-size: 1rem; font-weight: 800; line-height: 1.1; }
+    .brand-text span { font-size: 0.72rem; color: var(--muted); }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+    }
+    .nav-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .nav-pill.active {
+      background: var(--pill-dark);
+      color: var(--pill-dark-text);
+    }
+    .nav-pill:hover:not(.active) { color: var(--text); }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .circle-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow);
+    }
+    .lang-select {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: #f5b726;
+      color: #0f172a;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      box-shadow: 0 4px 12px rgba(245, 183, 38, 0.35);
     }
 
-    .blob-blue-left {
-      position: absolute;
-      top: 12%;
-      left: -10%;
-      width: 44vw;
-      height: 44vw;
-      max-width: 620px;
-      max-height: 620px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at center, rgba(203, 213, 225, 0.72) 0%, rgba(226, 232, 240, 0.35) 55%, transparent 75%);
-      filter: blur(52px);
+    /* Hero Header */
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
     }
+    .hero h1 { font-size: clamp(1.7rem, 2.8vw, 2.2rem); font-weight: 800; letter-spacing: -0.03em; }
+    .hero p { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
 
-    .blob-blue-right {
-      position: absolute;
-      bottom: -14%;
-      right: -8%;
-      width: 46vw;
-      height: 46vw;
-      max-width: 640px;
-      max-height: 640px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at center, rgba(186, 230, 253, 0.5) 0%, rgba(203, 213, 225, 0.32) 50%, transparent 78%);
-      filter: blur(60px);
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
+    .action-chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease;
+    }
+    .action-chip:hover { transform: translateY(-1px); }
+    .action-chip.primary {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .action-chip.primary:hover { background: var(--yellow-hover); }
 
-    .blob-warm-bottom {
-      position: absolute;
-      bottom: -12%;
-      left: 16%;
-      width: 34vw;
-      height: 30vw;
-      max-width: 500px;
-      max-height: 420px;
-      border-radius: 9999px;
-      background: radial-gradient(circle at center, rgba(253, 224, 71, 0.28) 0%, transparent 72%);
-      filter: blur(54px);
-    }
-
-    body.dark .blob-amber {
-      opacity: 0.22;
-    }
-    body.dark .blob-blue-left,
-    body.dark .blob-blue-right {
-      opacity: 0.16;
-    }
-    body.dark .blob-warm-bottom {
-      opacity: 0.12;
-    }
-
-    /* Frosted glass card */
-    .glass-card {
-      background: var(--card-bg);
+    /* Cards */
+    .card {
+      background: var(--card);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      box-shadow: var(--card-shadow);
-      transition: transform 0.2s ease, box-shadow 0.25s ease, background-color 0.3s ease, border-color 0.3s ease;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 1rem; font-weight: 700; }
+    .card-sub { font-size: 0.82rem; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+
+    /* Soft Badges */
+    .soft-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .b-mint { background: rgba(16, 185, 129, 0.14); color: #059669; }
+    .b-amber { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+    .b-red { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+    .b-blue { background: rgba(14, 165, 233, 0.14); color: #0284c7; }
+    .b-yellow { background: rgba(250, 204, 21, 0.28); color: #a16207; }
+    body.dark .b-mint { color: #34d399; }
+    body.dark .b-amber { color: #fbbf24; }
+    body.dark .b-red { color: #f87171; }
+    body.dark .b-blue { color: #38bdf8; }
+    body.dark .b-yellow { color: #fde047; }
+
+    /* Row 1 Grid */
+    .grid-row1 {
+      display: grid;
+      grid-template-columns: 0.95fr 1.55fr;
+      gap: 16px;
+      margin-bottom: 16px;
     }
 
-    .glass-card:hover {
-      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    /* Progress Bar */
+    .prog-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin: 18px 0 8px;
+    }
+    .prog-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 75%;
+      background: linear-gradient(90deg, #10b981, #22c55e);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .doc-checks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .doc-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.45);
+      cursor: pointer;
+    }
+    body.dark .doc-chip { background: rgba(30,41,59,0.5); }
+    .doc-chip input { accent-color: #10b981; cursor: pointer; }
+
+    /* Readiness Score Layout */
+    .gauge-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 18px;
+      align-items: center;
+    }
+    .gauge-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .gauge-center {
+      position: absolute;
+      bottom: 18px;
+      text-align: center;
+    }
+    .gauge-center small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .gauge-center strong {
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
     }
 
-    .glass-pill {
-      background: var(--pill-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--pill-border);
-      color: var(--text-primary);
-      transition: all 0.2s ease;
+    .status-list { display: flex; flex-direction: column; gap: 14px; }
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
+    .status-row strong { display: block; font-size: 0.84rem; }
+    .status-row span { font-size: 0.74rem; color: var(--muted); }
 
-    .glass-pill:hover {
-      background: var(--card-bg-strong);
-      transform: translateY(-1px);
+    /* Row 2 KPI Grid */
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
     }
+    .kpi-card { padding: 18px 20px; }
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .kpi-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .kpi-main strong { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .mini-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 36px;
+      margin-top: 16px;
+    }
+    .bar { flex: 1; border-radius: 4px; min-height: 6px; transition: height 0.3s ease; }
 
-    .cta-yellow {
-      background: var(--accent-yellow);
-      color: #111827;
-      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.35);
-      transition: all 0.2s ease;
+    /* Row 3 Bottom Grid */
+    .grid-bottom {
+      display: grid;
+      grid-template-columns: 0.95fr 1.55fr;
+      gap: 16px;
     }
+    .stage-big { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; }
+    .stage-big span { font-size: 0.8rem; font-weight: 500; color: var(--muted); margin-left: 4px; }
 
-    .cta-yellow:hover {
-      background: var(--accent-yellow-hover);
-      transform: translateY(-1px);
-      box-shadow: 0 8px 22px rgba(250, 204, 21, 0.45);
+    .upload-box {
+      margin-top: 14px;
+      border: 1.5px dashed rgba(100, 116, 139, 0.35);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
+    .upload-box span { font-size: 0.78rem; color: var(--muted); }
 
-    /* Smooth toast */
-    #toast {
-      transition: opacity 0.28s ease, transform 0.28s ease;
+    /* Table */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th {
+      text-align: left;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
     }
+    td {
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    .fix-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .fix-btn:hover { transform: scale(1.04); }
 
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.22);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 99;
     }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.45);
-      border-radius: 9999px;
-    }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
-    .seg-bar-block {
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    @media (max-width: 1024px) {
+      .grid-row1, .grid-bottom, .gauge-grid { grid-template-columns: 1fr; }
+      .grid-kpi { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .grid-kpi, .doc-checks { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-<body class="antialiased">
-  <!-- Ambient Background Blobs -->
-  <div class="ambient-layer" aria-hidden="true">
-    <div class="blob-blue-left"></div>
-    <div class="blob-amber"></div>
-    <div class="blob-blue-right"></div>
-    <div class="blob-warm-bottom"></div>
-  </div>
-
-  <!-- Main App Wrapper -->
-  <div class="relative z-10 max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-
-    <!-- 1. Top Navigation Bar -->
-    <header class="flex flex-wrap items-center justify-between gap-3 mb-6">
-      <!-- Left: Brand -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-[#111827] dark:bg-[#FDE047] flex items-center justify-center shadow-sm">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
-            <rect x="4" y="4" width="7" height="7" rx="2" fill="#FDE047" />
-            <rect x="13" y="4" width="7" height="7" rx="2" fill="#38BDF8" />
-            <rect x="4" y="13" width="7" height="7" rx="2" fill="#22C55E" />
-            <rect x="13" y="13" width="7" height="7" rx="2" fill="#F97316" />
-          </svg>
-        </div>
-        <div class="leading-tight">
-          <div class="text-[17px] font-bold tracking-tight" style="color: var(--text-primary);">FormEase</div>
-          <div class="text-[11px] font-medium" style="color: var(--text-secondary);">by Team Bond</div>
+<body>
+  <div class="app">
+    <!-- Top Navbar -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="brand-icon">F</div>
+        <div class="brand-text">
+          <strong>FormEase</strong>
+          <span>by Team Bond</span>
         </div>
       </div>
 
-      <!-- Center: Pill Navigation Bar -->
-      <nav class="glass-pill rounded-full p-1 flex items-center gap-1 overflow-x-auto max-w-full shadow-sm" aria-label="Primary Navigation">
-        <button data-nav="dashboard" class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#111827] text-white transition-all whitespace-nowrap">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-          <span data-i18n="nav_dashboard">Dashboard</span>
-        </button>
-        <button data-nav="necessary" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium opacity-75 hover:opacity-100 transition-all whitespace-nowrap" style="color: var(--text-primary);" title="Necessary Docs">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span class="hidden md:inline" data-i18n="nav_docs">Necessary Docs</span>
-        </button>
-        <button data-nav="upload" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium opacity-75 hover:opacity-100 transition-all whitespace-nowrap" style="color: var(--text-primary);" title="Upload Guideline">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span class="hidden md:inline" data-i18n="nav_upload">Upload</span>
-        </button>
-        <button data-nav="guide" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium opacity-75 hover:opacity-100 transition-all whitespace-nowrap" style="color: var(--text-primary);" title="Step 2.5 Guide">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-          <span class="hidden md:inline" data-i18n="nav_guide">Step 2.5 Guide</span>
-        </button>
-        <button data-nav="format" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium opacity-75 hover:opacity-100 transition-all whitespace-nowrap" style="color: var(--text-primary);" title="Format Check">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          <span class="hidden md:inline" data-i18n="nav_format">Format Check</span>
-        </button>
-        <button data-nav="history" class="nav-tab flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium opacity-75 hover:opacity-100 transition-all whitespace-nowrap" style="color: var(--text-primary);" title="History">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        </button>
+      <nav class="nav-pills">
+        <button class="nav-pill active" data-i18n="nav_dash">▦ Dashboard</button>
+        <button class="nav-pill" onclick="scrollToId('sec-docs')" data-i18n="nav_docs">☑ Necessary Docs</button>
+        <button class="nav-pill" onclick="scrollToId('sec-upload')" data-i18n="nav_up">↑ Upload</button>
+        <button class="nav-pill" onclick="scrollToId('sec-step25')" data-i18n="nav_s25">≡ Step 2.5 Guide</button>
+        <button class="nav-pill" onclick="scrollToId('sec-step25')" data-i18n="nav_fmt">📄 Format Check</button>
       </nav>
 
-      <!-- Right: Utility Controls -->
-      <div class="flex items-center gap-2">
-        <button id="searchBtn" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center" title="Search rules or documents">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </button>
-
-        <!-- Light / Dark Mode Toggle -->
-        <button id="themeToggle" class="glass-pill w-9 h-9 rounded-full flex items-center justify-center" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
-          <svg id="iconSun" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <svg id="iconMoon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        </button>
-
-        <!-- Language Switcher -->
-        <div class="glass-pill rounded-full px-2.5 h-9 flex items-center gap-1.5 text-xs font-medium">
-          <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-          <select id="langSelect" class="bg-transparent outline-none cursor-pointer font-semibold text-xs pr-1" style="color: var(--text-primary);" aria-label="Language">
-            <option value="en" class="text-slate-900">English</option>
-            <option value="hi" class="text-slate-900">हिन्दी</option>
-            <option value="mr" class="text-slate-900">मराठी</option>
-          </select>
-        </div>
-
-        <!-- Avatar Pill -->
-        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#F97316] to-[#FACC15] text-[#111827] font-bold text-xs flex items-center justify-center shadow-sm border-2 border-white/80 cursor-pointer" title="Krishna Singh (Team Lead)">
-          KS
-        </div>
+      <div class="nav-right">
+        <button class="circle-btn" id="themeBtn" title="Light / Dark">☀️</button>
+        <select class="lang-select" id="langSelect">
+          <option value="en">🌐 English</option>
+          <option value="hi">🌐 हिन्दी</option>
+          <option value="mr">🌐 मराठी</option>
+        </select>
+        <div class="avatar">KS</div>
       </div>
     </header>
 
-    <!-- 2. Greeting & Quick Action Row -->
-    <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+    <!-- Hero -->
+    <section class="hero">
       <div>
-        <h1 id="greetingTitle" class="text-3xl sm:text-[34px] font-bold tracking-tight leading-tight" style="color: var(--text-primary);">
-          Welcome Back, Krishna
-        </h1>
-        <p id="greetingSubtitle" class="text-sm mt-1" style="color: var(--text-secondary);">
-          Team Bond &bull; Scholarship &amp; Government Scheme AI Validator
-        </p>
+        <h1 data-i18n="hero_title">Welcome Back, Krishna</h1>
+        <p data-i18n="hero_sub">Team Bond • Scholarship &amp; Government Scheme AI Validator</p>
       </div>
-
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="qaUpload" class="glass-pill rounded-full px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5">
-          <span>+</span> <span data-i18n="qa_upload">Upload Guideline</span>
-        </button>
-        <button id="qaFormat" class="glass-pill rounded-full px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-[#0EA5E9]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-          <span data-i18n="qa_format">Check Format</span>
-        </button>
-        <button id="qaGuide" class="glass-pill rounded-full px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-[#F97316]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
-          <span data-i18n="qa_guide">Step 2.5 Guide</span>
-        </button>
-        <button id="qaDocs" class="glass-pill rounded-full px-3.5 py-2 text-xs font-semibold flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-[#16A34A]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          <span data-i18n="qa_docs">Necessary Docs</span>
-        </button>
-        <button id="runCheckBtn" class="cta-yellow rounded-full px-4 py-2 text-xs font-bold flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span data-i18n="qa_cta">Run AI Check</span>
-        </button>
+      <div class="hero-actions">
+        <button class="action-chip" onclick="document.getElementById('fileInput').click()" data-i18n="btn_up">+ Upload Guideline</button>
+        <button class="action-chip" onclick="scrollToId('sec-step25')" data-i18n="btn_fmt">📄 Check Format</button>
+        <button class="action-chip" onclick="scrollToId('sec-step25')" data-i18n="btn_s25">≡ Step 2.5 Guide</button>
+        <button class="action-chip" onclick="scrollToId('sec-docs')" data-i18n="btn_docs">☑ Necessary Docs</button>
+        <button class="action-chip primary" id="runCheckBtn" data-i18n="btn_run">⚡ Run AI Check</button>
       </div>
     </section>
 
-    <!-- 3. Top Grid: Asymmetric Cards (Necessary Docs + Readiness Score) -->
-    <section id="sectionTop" class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-5">
-      <!-- Left Card: Necessary Docs (4.5 / 12 cols -> lg:col-span-5) -->
-      <div class="glass-card p-5 lg:col-span-5 flex flex-col justify-between">
-        <div>
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h2 class="text-[17px] font-bold" style="color: var(--text-primary);" data-i18n="necessary_title">Necessary Docs</h2>
-              <p class="text-xs mt-0.5 leading-relaxed" style="color: var(--text-secondary);" data-i18n="necessary_sub">
-                Mandatory documents required regardless of reservation/category.
-              </p>
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
-              All Categories
-            </span>
+    <!-- Row 1 -->
+    <section class="grid-row1">
+      <!-- Necessary Docs -->
+      <div class="card" id="sec-docs">
+        <div class="card-top">
+          <div>
+            <div class="card-title" data-i18n="nec_title">Necessary Docs</div>
+            <div class="card-sub" data-i18n="nec_sub">Mandatory documents required regardless of reservation/category.</div>
           </div>
+          <span class="soft-badge b-mint" data-i18n="nec_badge">All Categories</span>
+        </div>
 
-          <!-- Progress Bar -->
-          <div class="mt-4 mb-4">
-            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-              <span style="color: var(--text-secondary);" data-i18n="completion_label">Completion</span>
-              <span id="docsProgressText" style="color: var(--text-primary);">75%</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-slate-700/70 overflow-hidden">
-              <div id="docsProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#22C55E] to-[#16A34A] transition-all duration-500" style="width: 75%;"></div>
-            </div>
-          </div>
+        <div class="prog-header">
+          <span data-i18n="completion">Completion</span>
+          <span id="compPct">75%</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="compFill"></div>
+        </div>
 
-          <!-- Interactive Checklist -->
-          <div id="docsChecklist" class="space-y-2.5">
-            <!-- Rendered by JS -->
-          </div>
+        <div class="doc-checks">
+          <label class="doc-chip"><input type="checkbox" class="doc-cb" checked> <span data-i18n="d_aadhaar">Aadhaar Card</span></label>
+          <label class="doc-chip"><input type="checkbox" class="doc-cb" checked> <span data-i18n="d_lc">Leaving Cert (LC)</span></label>
+          <label class="doc-chip"><input type="checkbox" class="doc-cb" checked> <span data-i18n="d_income">Income Certificate</span></label>
+          <label class="doc-chip"><input type="checkbox" class="doc-cb" id="domCb"> <span data-i18n="d_dom">Domicile Certificate</span></label>
         </div>
       </div>
 
-      <!-- Spacer visual breathing area on desktop handled by grid; Right Card spans 7 cols for balanced Flux look -->
-      <div class="glass-card p-5 lg:col-span-7 flex flex-col sm:flex-row items-center gap-6">
-        <!-- Gauge Column -->
-        <div class="flex-1 flex flex-col items-center justify-center w-full">
-          <div class="w-full flex items-center justify-between mb-1">
-            <h2 class="text-[17px] font-bold" style="color: var(--text-primary);" data-i18n="readiness_title">Readiness Score</h2>
-            <span id="readinessBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300">
-              Live Pulse
-            </span>
+      <!-- Readiness Score -->
+      <div class="card">
+        <div class="card-top">
+          <div class="card-title" data-i18n="gauge_title">Readiness Score</div>
+          <span class="soft-badge b-amber" data-i18n="live_pulse">Live Pulse</span>
+        </div>
+        <div class="gauge-grid">
+          <div class="gauge-box">
+            <svg viewBox="0 0 260 150" style="width:270px;max-width:100%;">
+              <path d="M 28 135 A 102 102 0 0 1 232 135" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="16" stroke-linecap="round"/>
+              <path d="M 28 135 A 102 102 0 0 1 118 35" fill="none" stroke="#f97316" stroke-width="16" stroke-linecap="round"/>
+              <path d="M 118 35 A 102 102 0 0 1 196 58" fill="none" stroke="#10b981" stroke-width="16" stroke-linecap="round"/>
+              <path d="M 196 58 A 102 102 0 0 1 232 135" fill="none" stroke="#0ea5e9" stroke-width="16" stroke-linecap="round"/>
+              <circle id="gaugeKnob" cx="196" cy="58" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="3.5"/>
+            </svg>
+            <div class="gauge-center">
+              <small data-i18n="pre_score">PRE-SUBMISSION SCORE</small>
+              <strong id="gaugeVal">75%</strong>
+            </div>
           </div>
 
-          <!-- Segmented Semicircular Arc Gauge (SVG) -->
-          <div class="relative w-full max-w-[300px] aspect-[16/10] flex items-center justify-center mt-1">
-            <svg viewBox="0 0 260 155" class="w-full h-full overflow-visible">
-              <!-- Track -->
-              <path d="M 30 135 A 100 100 0 0 1 230 135" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="18" stroke-linecap="round" />
-              <!-- Orange Segment (Left) -->
-              <path d="M 30 135 A 100 100 0 0 1 112 37" fill="none" stroke="#F97316" stroke-width="18" stroke-linecap="round" />
-              <!-- Green Segment (Center) -->
-              <path d="M 122 35 A 100 100 0 0 1 195 60" fill="none" stroke="#22C55E" stroke-width="18" stroke-linecap="round" />
-              <!-- Blue Segment (Right) -->
-              <path d="M 203 69 A 100 100 0 0 1 230 135" fill="none" stroke="#0EA5E9" stroke-width="18" stroke-linecap="round" />
-              <!-- Dynamic Indicator Needle Dot -->
-              <circle id="gaugeIndicator" cx="180" cy="49" r="7" fill="#FFFFFF" stroke="#111827" stroke-width="3" style="transition: all 0.55s cubic-bezier(0.22,1,0.36,1);" />
-            </svg>
-            <div class="absolute bottom-2 inset-x-0 text-center">
-              <div class="text-[11px] font-medium uppercase tracking-wider" style="color: var(--text-secondary);" data-i18n="score_label">Pre-Submission Score</div>
-              <div id="readinessScoreValue" class="text-5xl font-extrabold tracking-tight leading-none mt-1" style="color: var(--text-primary);">75%</div>
+          <div class="status-list">
+            <div class="status-row">
+              <div>
+                <strong data-i18n="st1_title">Aadhaar vs LC Name</strong>
+                <span data-i18n="st1_sub">Step 2.5 Check</span>
+              </div>
+              <span class="soft-badge b-red" id="st1Badge">Warning</span>
+            </div>
+            <div class="status-row">
+              <div>
+                <strong data-i18n="st2_title">OBC Format</strong>
+                <span data-i18n="st2_sub">State vs Central</span>
+              </div>
+              <span class="soft-badge b-amber" id="st2Badge">Fix Needed</span>
+            </div>
+            <div class="status-row">
+              <div>
+                <strong data-i18n="st3_title">Scheme Deadline</strong>
+                <span>15 Jan 2027</span>
+              </div>
+              <span class="soft-badge b-mint" data-i18n="active">Active</span>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <!-- 3 Compact Status Rows -->
-        <div class="w-full sm:w-[270px] space-y-3 border-t sm:border-t-0 sm:border-l pt-4 sm:pt-0 sm:pl-6" styl
+    <!-- Row 2 KPIs -->
+    <section class="grid-kpi">
+      <div class="card kpi-card">
+        <div class="kpi-top"><span data-i18n="k1_title">Docs Ready</span><span>→</span></div>
+        <div class="kpi-main"><strong id="kDocsVal">3/4</strong><span class="soft-badge b-mint">+25%</span></div>
+        <div class="kpi-sub" data-i18n="k1_sub">Mandatory counselling set</div>
+        <div class="mini-bars">
+          <div class="bar" style="height:40%;background:#0ea5e9"></div>
+          <div class="bar" style="height:60%;background:#cbd5e1"></div>
+          <div class="bar" style="height:50%;background:#10b981"></div>
+          <div class="bar" style="height:75%;background:#0ea5e9"></div>
+          <div class="bar" style="height:65%;background:#10b981"></div>
+          <div class="bar" style="height:90%;background:#0ea5e9"></div>
+          <div class="bar" style="height:82%;background:#10b981"></div>
+          <div class="bar" style="height:100%;background:#10b981"></div>
+        </div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top"><span data-i18n="k2_title">Format Alerts</span><span>→</span></div>
+        <div class="kpi-main"><strong id="kAlertVal">2 Alerts</strong><span class="soft-badge b-red" id="kAlertTag">Action</span></div>
+        <div class="kpi-sub" data-i18n="k2_sub">Name &amp; State/Central check</div>
+        <svg viewBox="0 0 180 38" style="width:100%;height:36px;margin-top:16px;">
+          <defs>
+            <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 32 Q 40 28, 70 22 T 135 12 T 180 18 L180 38 L0 38 Z" fill="url(#gArea)"/>
+          <path d="M0 32 Q 40 28, 70 22 T 135 12 T 180 18" fill="none" stroke="#10b981" stroke-width="2.5"/>
+        </svg>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top"><span data-i18n="k3_title">Field Match Rate</span><span>→</span></div>
+        <div class="kpi-main"><strong id="kMatchVal">87.5%</strong><span class="soft-badge b-blue">+12%</span></div>
+        <div class="kpi-sub" data-i18n="k3_sub">Cross-doc OCR alignment</div>
+        <div class="mini-bars">
+          <div class="bar" style="height:32%;background:#10b981"></div>
+          <div class="bar" style="height:55%;background:#0ea5e9"></div>
+          <div class="bar" style="height:48%;background:#10b981"></div>
+          <div class="bar" style="height:70%;background:#0ea5e9"></div>
+          <div class="bar" style="height:60%;background:#10b981"></div>
+          <div class="bar" style="height:82%;background:#0ea5e9"></div>
+          <div class="bar" style="height:74%;background:#10b981"></div>
+          <div class="bar" style="height:92%;background:#10b981"></div>
+        </div>
+      </div>
+
+      <div class="card kpi-card">
+        <div class="kpi-top"><span data-i18n="k4_title">Est. Time Saved</span><span>→</span></div>
+        <div class="kpi-main"><strong>4.5 hrs</strong><span class="soft-badge b-yellow" data-i18n="fast">Fast</span></div>
+        <div class="kpi-sub" data-i18n="k4_sub">Per scholarship application</div>
+        <div class="mini-bars">
+          <div class="bar" style="height:35%;background:#f59e0b"></div>
+          <div class="bar" style="height:45%;background:#fb923c"></div>
+          <div class="bar" style="height:65%;background:#f59e0b"></div>
+          <div class="bar" style="height:55%;background:#fb923c"></div>
+          <div class="bar" style="height:80%;background:#f59e0b"></div>
+          <div class="bar" style="height:72%;background:#fb923c"></div>
+          <div class="bar" style="height:92%;background:#f59e0b"></div>
+          <div class="bar" style="height:85%;background:#f97316"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 3 Bottom -->
+    <section class="grid-bottom">
+      <div class="card" id="sec-upload">
+        <div class="card-top">
+          <div>
+            <div class="card-title" data-i18n="up_title">Application Breakdown &amp; Step 1 Upload</div>
+            <div class="stage-big" id="stageVal">3 / 4 Stages <span data-i18n="stage_sub">Step 1–4 Readiness</span></div>
+          </div>
+          <span class="soft-badge b-blue" data-i18n="pipeline">Pipeline</span>
+        </div>
+
+        <div class="upload-box">
+          <span id="fileName" data-i18n="file_default">No new PDF uploaded — click to attach guideline</span>
+          <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg" hidden />
+          <button class="action-chip primary" onclick="document.getElementById('fileInput').click()" data-i18n="choose_file">Upload PDF</button>
+        </div>
+      </div>
+
+      <div class="card" id="sec-step25">
+        <div class="card-top">
+          <div>
+            <div class="card-title" data-i18n="s25_title">Step 2.5: AI Input Guidance &amp; Format Check</div>
+            <div class="card-sub" data-i18n="s25_sub">Exact source document mapping to prevent name mismatches and wrong formats.</div>
+          </div>
+          <span class="soft-badge b-mint" data-i18n="s25_live">● Step 2.5 Live</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th1">FORM FIELD</th>
+                <th data-i18n="th2">COPY EXACT FROM</th>
+                <th data-i18n="th3">AI ALERT / FORMAT</th>
+                <th data-i18n="th4">STATUS (CLICK TO FIX)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong data-i18n="r1_f">Full Name</strong></td>
+                <td data-i18n="r1_s">Leaving Certificate (LC)</td>
+                <td data-i18n="r1_a">Aadhaar spelling differs</td>
+                <td><button class="fix-btn soft-badge b-red" id="fixNameBtn" data-fixed="false">Fix Warning</button></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="r2_f">Date of Birth</strong></td>
+                <td data-i18n="r2_s">10th Marksheet / LC</td>
+                <td data-i18n="r2_a">Verified match</td>
+                <td><span class="soft-badge b-mint" data-i18n="matched">✓ Matched</span></td>
+              </tr>
+              <tr>
+                <td><strong data-i18n="r3_f">OBC Certificate</strong></td>
+                <td data-i18n="r3_s">Central / NCL Format</td>
+                <td data-i18n="r3_a">Don't upload State OBC</td>
+                <td><button class="fix-btn soft-badge b-amber" id="fixObcBtn" data-fixed="false">Fix Format</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">AI Check complete!</div>
+
+  <script>
+    const I18N = {
+      en: {
+        nav_dash: "▦ Dashboard", nav_docs: "☑ Necessary Docs", nav_up: "↑ Upload", nav_s25: "≡ Step 2.5 Guide", nav_fmt: "📄 Format Check",
+        hero_title: "Welcome Back, Krishna", hero_sub: "Team Bond • Scholarship & Government Scheme AI Validator",
+        btn_up: "+ Upload Guideline", btn_fmt: "📄 Check Format", btn_s25: "≡ Step 2.5 Guide", btn_docs: "☑ Necessary Docs", btn_run: "⚡ Run AI Check",
+        nec_title: "Necessary Docs", nec_sub: "Mandatory documents required regardless of reservation/category.", nec_badge: "All Categories",
+        completion: "Completion", d_aadhaar: "Aadhaar Card", d_lc: "Leaving Cert (LC)", d_income: "Income Certificate", d_dom: "Domicile Certificate",
+        gauge_title: "Readiness Score", live_pulse: "Live Pulse", pre_score: "PRE-SUBMISSION SCORE",
+        st1_title: "Aadhaar vs LC Name", st1_sub: "Step 2.5 Check", st2_title: "OBC Format", st2_sub: "State vs Central", st3_title: "Scheme Deadline", active: "Active",
+        k1_title: "Docs Ready", k1_sub: "Mandatory counselling set", k2_title: "Format Alerts", k2_sub: "Name & State/Central check",
+        k3_title: "Field Match Rate", k3_sub: "Cross-doc OCR alignment", k4_title: "Est. Time Saved", k4_sub: "Per scholarship application", fast: "Fast",
+        up_title: "Application Breakdown & Step 1 Upload", stage_sub: "Step 1–4 Readiness", pipeline: "Pipeline",
+        file_default: "No new PDF uploaded — click to attach guideline", choose_file: "Upload PDF",
+        s25_title: "Step 2.5: AI Input Guidance & Format Check", s25_sub: "Exact source document mapping to prevent name mismatches and wrong formats.", s25_live: "● Step 2.5 Live",
+        th1: "FORM FIELD", th2: "COPY EXACT FROM", th3: "AI ALERT / FORMAT", th4: "STATUS (CLICK TO FIX)",
+        r1_f: "Full Name", r1_s: "Leaving Certificate (LC)", r1_a: "Aadhaar spelling differs",
+        r2_f: "Date of Birth", r2_s: "10th Marksheet / LC", r2_a: "Verified match", matched: "✓ Matched",
+        r3_f: "OBC Certificate", r3_s: "Central / NCL Format", r3_a: "Don't upload State OBC"
+      },
+      hi: {
+        nav_dash: "▦ डैशबोर्ड", nav_docs: "☑ ज़रूरी दस्तावेज़", nav_up: "↑ अपलोड", nav_s25: "≡ चरण 2.5 गाइड", nav_fmt: "📄 फ़ॉर्मेट जाँच",
+        hero_title: "स्वागत है, कृष्णा", hero_sub: "Team Bond • स्कॉलरशिप और सरकारी योजना AI वैलिडेटर",
+        btn_up: "+ गाइडलाइन अपलोड", btn_fmt: "📄 फ़ॉर्मेट जाँचें", btn_s25: "≡ चरण 2.5 गाइड", btn_docs: "☑ ज़रूरी दस्तावेज़", btn_run: "⚡ AI जाँच चलाएँ",
+        nec_title: "ज़रूरी दस्तावेज़", nec_sub: "आरक्षण/कैटेगरी के बिना भी सभी के लिए अनिवार्य दस्तावेज़।", nec_badge: "सभी कैटेगरी",
+        completion: "पूर्णता", d_aadhaar: "आधार कार्ड", d_lc: "लीविंग सर्टिफिकेट (LC)", d_income: "आय प्रमाणपत्र", d_dom: "अधिवास प्रमाणपत्र",
+        gauge_title: "तैयारी स्कोर", live_pulse: "लाइव पल्स", pre_score: "प्री-सबमिशन स्कोर",
+        st1_title: "आधार बनाम LC नाम", st1_sub: "चरण 2.5 जाँच", st2_title: "OBC फ़ॉर्मेट", st2_sub: "राज्य बनाम सेंट्रल", st3_title: "अंतिम तिथि", active: "सक्रिय",
+        k1_title: "तैयार दस्तावेज़", k1_sub: "अनिवार्य काउंसलिंग सेट", k2_title: "फ़ॉर्मेट अलर्ट", k2_sub: "नाम और राज्य/सेंट्रल जाँच",
+        k3_title: "मिलान सटीकता", k3_sub: "OCR क्रॉस-डॉक जाँच", k4_title: "समय की बचत", k4_sub: "प्रति स्कॉलरशिप आवेदन", fast: "तेज़",
+        up_title: "आवेदन विवरण और चरण 1 अपलोड", stage_sub: "चरण 1–4 तैयारी", pipeline: "पाइपलाइन",
+        file_default: "नई PDF जोड़ने के लिए क्लिक करें", choose_file: "PDF अपलोड करें",
+        s25_title: "चरण 2.5: AI इनपुट मार्गदर्शन और फ़ॉर्मेट जाँच", s25_sub: "नाम की गलती और गलत फ़ॉर्मेट रोकने हेतु सटीक दस्तावेज़ मैपिंग।", s25_live: "● चरण 2.5 लाइव",
+        th1: "फ़ॉर्म फ़ील्ड", th2: "यहाँ से कॉपी करें", th3: "AI अलर्ट / फ़ॉर्मेट", th4: "स्थिति (क्लिक कर सुधारें)",
+        r1_f: "पूरा नाम", r1_s: "लीविंग सर्टिफिकेट (LC)", r1_a: "आधार में स्पेलिंग अलग है",
+        r2_f: "जन्म तिथि", r2_s: "10वीं मार्कशीट / LC", r2_a: "मिलान सही है", matched: "✓ मिलान सही",
+        r3_f: "OBC प्रमाणपत्र", r3_s: "सेंट्रल / NCL फ़ॉर्मेट", r3_a: "राज्य OBC अपलोड न करें"
+      },
+      mr: {
+        nav_dash: "▦ डॅशबोर्ड", nav_docs: "☑ आवश्यक कागदपत्रे", nav_up: "↑ अपलोड", nav_s25: "≡ पायरी 2.5 गाइड", nav_fmt: "📄 फॉरमॅट तपासणी",
+        hero_title: "स्वागत आहे, कृष्णा", hero_sub: "Team Bond • शिष्यवृत्ती व सरकारी योजना AI व्हॅलिडेटर",
+        btn_up: "+ मार्गदर्शिका अपलोड", btn_fmt: "📄 फॉरमॅट तपासा", btn_s25: "≡ पायरी 2.5 गाइड", btn_docs: "☑ आवश्यक कागदपत्रे", btn_run: "⚡ AI तपासणी करा",
+        nec_title: "आवश्यक कागदपत्रे", nec_sub: "आरक्षण/प्रवर्गाशिवाय सर्वांसाठी अनिवार्य कागदपत्रे.", nec_badge: "सर्व प्रवर्ग",
+        completion: "पूर्णता", d_aadhaar: "आधार कार्ड", d_lc: "लिव्हिंग सर्टिफिकेट (LC)", d_income: "उत्पन्नाचा दाखला", d_dom: "अधिवास प्रमाणपत्र",
+        gauge_title: "तयारी स्कोअर", live_pulse: "लाइव्ह पल्स", pre_score: "प्री-सबमिशन स्कोअर",
+        st1_title: "आधार विरुद्ध LC नाव", st1_sub: "पायरी 2.5 तपासणी", st2_title: "OBC फॉरमॅट", st2_sub: "राज्य विरुद्ध सेंट्रल", st3_title: "अंतिम तारीख", active: "सक्रिय",
+        k1_title: "तयार कागदपत्रे", k1_sub: "अनिवार्य कौन्सिलिंग संच", k2_title: "फॉरमॅट अलर्ट", k2_sub: "नाव व राज्य/सेंट्रल तपासणी",
+        k3_title: "जुळणी अचूकता", k3_sub: "OCR क्रॉस-डॉक तपासणी", k4_title: "वाचलेला वेळ", k4_sub: "प्रति शिष्यवृत्ती अर्ज", fast: "वेगवान",
+        up_title: "अर्ज तपशील व पायरी 1 अपलोड", stage_sub: "पायरी 1–4 तयारी", pipeline: "पाइपलाइन",
+        file_default: "नवीन PDF जोडण्यासाठी क्लिक करा", choose_file: "PDF अपलोड करा",
+        s25_title: "पायरी 2.5: AI इनपुट मार्गदर्शन व फॉरमॅट तपासणी", s25_sub: "नावातील चुका व चुकीचा फॉरमॅट टाळण्यासाठी अचूक दस्तऐवज मॅपिंग.", s25_live: "● पायरी 2.5 लाइव्ह",
+        th1: "फॉर्म फील्ड", th2: "येथून कॉपी करा", th3: "AI अलर्ट / फॉरमॅट", th4: "स्थिती (दुरुस्त करा)",
+        r1_f: "पूर्ण नाव", r1_s: "लिव्हिंग सर्टिफिकेट (LC)", r1_a: "आधारवरील स्पेलिंग वेगळे",
+        r2_f: "जन्मतारीख", r2_s: "10वी गुणपत्रक / LC", r2_a: "जुळणी अचूक आहे", matched: "✓ जुळणी अचूक",
+        r3_f: "OBC प्रमाणपत्र", r3_s: "सेंट्रल / NCL फॉरमॅट", r3_a: "राज्य OBC अपलोड करू नका"
+      }
+    };
+
+    function scrollToId(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function refreshAll() {
+      const docs = [...document.querySelectorAll('.doc-cb')];
+      const doneDocs = docs.filter(d => d.checked).length;
+      const compPct = Math.round((doneDocs / docs.length) * 100);
+
+      document.getElementById('compPct').textContent = compPct + '%';
+      document.getElementById('compFill').style.width = compPct + '%';
+      document.getElementById('kDocsVal').textContent = `${doneDocs}/${docs.length}`;
+      document.getElementById('stageVal').childNodes[0].nodeValue = `${doneDocs} / 4 Stages `;
+
+      const nameFixed = document.getElementById('fixNameBtn').dataset.fixed === 'true';
+      const obcFixed = document.getElementById('fixObcBtn').dataset.fixed === 'true';
+      const alerts = (nameFixed ? 0 : 1) + (obcFixed ? 0 : 1);
+
+      document.getElementById('kAlertVal').textContent = alerts === 0 ? '0 Alerts' : `${alerts} Alert${alerts > 1 ? 's' : ''}`;
+      document.getElementById('kAlertTag').textContent = alerts === 0 ? 'Clear' : 'Action';
+      document.getElementById('kAlertTag').className = alerts === 0 ? 'soft-badge b-mint' : 'soft-badge b-red';
+      document.getElementById('kMatchVal').textContent = alerts === 0 ? '100%' : (alerts === 1 ? '93.8%' : '87.5%');
+
+      const st1 = document.getElementById('st1Badge');
+      st1.textContent = nameFixed ? 'Matched' : 'Warning';
+      st1.className = nameFixed ? 'soft-badge b-mint' : 'soft-badge b-red';
+
+      const st2 = document.getElementById('st2Badge');
+      st2.textContent = obcFixed ? 'Verified' : 'Fix Needed';
+      st2.className = obcFixed ? 'soft-badge b-mint' : 'soft-badge b-amber';
+
+      const score = Math.min(100, Math.round(compPct * 0.65 + ((2 - alerts) / 2) * 35));
+      document.getElementById('gaugeVal').textContent = score + '%';
+
+      // Move knob along semicircle
+      const angle = Math.PI - (score / 100) * Math.PI;
+      const cx = 130 + 102 * Math.cos(angle);
+      const cy = 135 - 102 * Math.sin(angle);
+      const knob = document.getElementById('gaugeKnob');
+      knob.setAttribute('cx', cx.toFixed(1));
+      knob.setAttribute('cy', cy.toFixed(1));
+    }
+
+    document.querySelectorAll('.doc-cb').forEach(cb => cb.addEventListener('change', refreshAll));
+
+    document.querySelectorAll('.fix-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.dataset.fixed = 'true';
+        btn.textContent = '✓ Fixed';
+        btn.className = 'fix-btn soft-badge b-mint';
+        refreshAll();
+        showToast('Alert resolved & score updated!');
+      });
+    });
+
+    document.getElementById('runCheckBtn').addEventListener('click', () => {
+      refreshAll();
+      showToast('⚡ AI Validation completed!');
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent = document.body.classList.contains('dark') ? '🌙' : '☀️';
+    });
+
+    document.getElementById('langSelect').addEventListener('change', (e) => {
+      const lang = e.target.value;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[lang][k]) el.textContent = I18N[lang][k];
+      });
+    });
+
+    document.getElementById('fileInput').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (f) {
+        document.getElementById('fileName').textContent = 'Loaded: ' + f.name;
+        showToast('Guideline uploaded: ' + f.name);
+      }
+    });
+
+    refreshAll();
+  </script>
+</body>
+</html>
